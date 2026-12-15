@@ -46,7 +46,7 @@ button,input,textarea{font:inherit;color:inherit}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:100}
 .skip:focus{left:8px}
 section{position:relative}
-.section{padding:112px 0;position:relative;overflow:hidden}
+.section{padding:112px 0;position:relative;overflow:hidden;overflow:clip}
 .section--white{background:var(--white)}
 .glow{position:absolute;border-radius:50%;filter:blur(110px);pointer-events:none;z-index:0}
 .section > .wrap{position:relative;z-index:1}
@@ -245,7 +245,7 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
 
 /* ---------- Kontakt ---------- */
 .contact{padding:0 0 112px}
-.cbox{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 520px;gap:56px;padding:56px;border-radius:40px;background:linear-gradient(135deg,#FF7870,#E84D54);color:#fff}
+.cbox{position:relative;overflow:hidden;overflow:clip;display:grid;grid-template-columns:1fr 520px;gap:56px;padding:56px;border-radius:40px;background:linear-gradient(135deg,#FF7870,#E84D54);color:#fff}
 .cbox::before{content:"";position:absolute;left:-140px;bottom:-200px;width:420px;height:420px;border-radius:50%;border:48px solid rgba(255,255,255,.14)}
 .cbox h2{color:#fff;font-size:clamp(40px,4.5vw,56px)}
 .cbox > div{position:relative}

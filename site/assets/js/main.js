@@ -176,7 +176,12 @@
             // #msgSubmit pokazuje się TYLKO po udanym wysłaniu – na tym elemencie wisi
             // konwersja Google Ads i zdarzenie GA4 „formularz” w GTM (widoczność elementu).
             var ok = document.getElementById("msgSubmit");
-            if (ok) { ok.hidden = false; ok.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }
+            if (ok) {
+              ok.hidden = false;
+              // przewijamy stronę (nie kontener), żeby karta formularza się nie ucinała
+              var y = ok.getBoundingClientRect().top + window.pageYOffset - window.innerHeight / 2 + ok.offsetHeight / 2;
+              window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+            }
             track("formularz_wyslany", { form_id: "kontakt" });
           }
           else { msg.textContent = (res && res.error) || "Nie udało się wysłać. Zadzwoń: +48 512 021 327."; msg.classList.add("err"); }
