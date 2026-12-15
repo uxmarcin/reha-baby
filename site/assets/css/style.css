@@ -509,7 +509,7 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .hero h1{font-size:40px;line-height:42px;letter-spacing:normal;margin-bottom:16px}
   .hero .lead{font-size:18px;line-height:29.25px;font-weight:300;color:rgba(42,42,53,.8);margin-bottom:24px}
   .hero__btns{gap:12px;margin-bottom:28px}
-  .hero__btns .btn{width:100%;padding:24px;font-size:18px;line-height:28px}
+  .hero__btns .btn{width:100%;padding:16px 24px;font-size:16px;line-height:24px}
   .collage{margin-top:28px}
   /* nagłówki sekcji */
   .h2{font-size:36px;line-height:40px;font-weight:600;letter-spacing:normal;margin-top:16px}
