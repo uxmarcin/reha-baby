@@ -649,3 +649,4 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .form .btn--primary::after{background:linear-gradient(110deg,transparent 30%,rgba(254,97,97,.18) 50%,transparent 70%)}
   .form__msg.err{color:#fff;font-weight:600}
 }
+@media (max-width:640px){.contact{padding-bottom:0}}
