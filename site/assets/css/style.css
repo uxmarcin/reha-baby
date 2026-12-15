@@ -583,6 +583,7 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
 
 /* ---------- Skrócenie strony na telefonie ---------- */
 .tl-toggle{display:none}
+.only-sm{display:none}
 .rev-dots{display:none}
 @media (max-width:640px){
   /* pasek metod – na telefonie ukryty (metody są na osi czasu w „O mnie”) */
@@ -629,4 +630,22 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .cbox{border-radius:0;padding:48px 16px;gap:32px}
   .cbox::before{left:-160px;bottom:-220px}
   .form{padding:24px 20px}
+}
+
+/* Formularz na telefonie: bez białej karty, bezpośrednio na koralowym tle */
+@media (max-width:640px){
+  .only-sm{display:inline}
+  .form{background:none;box-shadow:none;padding:0;color:#fff;border-radius:0}
+  .form h3{color:#fff}
+  .form > p{color:rgba(255,255,255,.85)}
+  .field label{color:#fff}
+  .field label span{color:rgba(255,255,255,.75)!important}
+  .field input,.field textarea{background:#fff;border-color:transparent;color:var(--ink)}
+  .field input:focus,.field textarea:focus{box-shadow:0 0 0 4px rgba(255,255,255,.35);border-color:#fff}
+  .consent{color:rgba(255,255,255,.9)}
+  .consent input{accent-color:#fff}
+  .form .btn--primary{background:#fff;color:var(--coral-dark);box-shadow:0 8px 24px -8px rgba(102,13,13,.35)}
+  .form .btn--primary:hover{background:#FFF4F2}
+  .form .btn--primary::after{background:linear-gradient(110deg,transparent 30%,rgba(254,97,97,.18) 50%,transparent 70%)}
+  .form__msg.err{color:#fff;font-weight:600}
 }
