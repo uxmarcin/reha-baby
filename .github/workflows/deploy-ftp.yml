@@ -1,7 +1,7 @@
 name: Wdrożenie na FTP
 
 # main      → testówka (folder z sekretu FTP_DIR_TEST; bez niego krok jest pomijany)
-# produkcja → domena główna (folder z sekretu FTP_DIR): najpierw kopia starych plików na serwerze, potem wgranie site/
+# produkcja → domena główna (/public_html/): najpierw kopia starych plików na serwerze, potem wgranie site/
 # analiza   → tylko odczyt: lista plików, stary formularz (adresy e-mail, sposób wysyłki), .htaccess – bez wgrywania
 on:
   push:
@@ -24,10 +24,10 @@ jobs:
     steps:
       - name: Analiza obecnej strony na serwerze (tylko odczyt)
         env:
-          DIR: ${{ secrets.FTP_DIR }}
+          DIR: /public_html/
         run: |
           set -u
-          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$DIR" ]; then echo "::error::Brak sekretów FTP_HOST / FTP_USER / FTP_DIR"; exit 1; fi
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ]; then echo "::error::Brak sekretów FTP_HOST / FTP_USER"; exit 1; fi
           case "$DIR" in */) ;; *) DIR="$DIR/";; esac
           F="ftp://$FTP_HOST$DIR"
           C="curl -s --ftp-pasv --ssl --user $FTP_USER:$FTP_PASSWORD"
@@ -38,18 +38,20 @@ jobs:
             L=$($C --list-only "ftp://$FTP_HOST/$sub/" 2>/dev/null | sort | tr '\n' ' ')
             [ -n "$L" ] && echo "::notice title=Folder /$sub/::$L"
           done
-          echo "::notice title=Folder z FTP_DIR (długość ścieżki: ${#DIR}, zaczyna się od /: $([ "${DIR#/}" != "$DIR" ] && echo tak || echo nie))::$($C --list-only "$F" | sort | tr '\n' ' ') ."
+
           echo "::notice title=Pliki w mail/php::$($C --list-only "${F}mail/php/" | tr '\n' ' ')"
-          if $C -o form.php "${F}mail/php/form-process.php"; then
-            ADRESY=$(grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' form.php | sort -u | tr '\n' ' ')
-            SPOSOB=$(grep -oiE 'PHPMailer|smtp|mail\(|wp_mail|sendmail|isSMTP' form.php | sort -u | tr '\n' ' ')
-            echo "::notice title=Stary formularz – adresy e-mail::${ADRESY:-brak adresów w pliku}"
-            echo "::notice title=Stary formularz – sposób wysyłki::${SPOSOB:-nie rozpoznano}"
-            echo "::notice title=Stary formularz – pola::$(grep -oE "\\\$_POST\[[^]]+\]" form.php | sort -u | tr '\n' ' ')"
-            echo "::notice title=Stary formularz – odpowiedź::$(grep -oE "echo[^;]{0,60}" form.php | head -5 | tr '\n' ' ')"
-          else
-            echo "::warning title=Stary formularz::Nie znaleziono mail/php/form-process.php"
-          fi
+          for FP in mail/php/form-process.php form-process.php; do
+            if $C -o form.php "${F}${FP}"; then
+              ADRESY=$(grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' form.php | sort -u | tr '\n' ' ')
+              SPOSOB=$(grep -oiE 'PHPMailer|smtp|mail\(|wp_mail|sendmail|isSMTP' form.php | sort -u | tr '\n' ' ')
+              echo "::notice title=${FP} – adresy e-mail::${ADRESY:-brak adresów w pliku}"
+              echo "::notice title=${FP} – sposób wysyłki::${SPOSOB:-nie rozpoznano} (rozmiar $(wc -c < form.php) B)"
+              echo "::notice title=${FP} – pola::$(grep -oE '\$_POST\[[^]]+\]' form.php | sort -u | tr '\n' ' ')"
+            else
+              echo "::notice title=${FP}::brak pliku"
+            fi
+          done
+          echo "::notice title=Folder mail::$($C --list-only "${F}mail/" | tr '\n' ' ') | mail/php: $($C --list-only "${F}mail/php/" | tr '\n' ' ')"
           if $C -o htaccess "${F}.htaccess"; then
             echo "::notice title=.htaccess (przekierowania)::$(grep -iE 'Rewrite|Redirect|DirectoryIndex|ErrorDocument|Header' htaccess | head -25 | tr '\n' '|')"
           else
@@ -93,7 +95,7 @@ jobs:
       - name: Folder strony
         id: cel
         env:
-          DIR: ${{ secrets.FTP_DIR }}
+          DIR: /public_html/   # folder domeny reha-baby.com.pl na serwerze (sprawdzony analizą 15.12.2026)
         run: |
           if [ -z "$DIR" ] || [ "$DIR" = "./" ]; then echo "::error::Brak sekretu FTP_DIR (folder strony, np. /public_html/)"; exit 1; fi
           case "$DIR" in */) ;; *) DIR="$DIR/";; esac
