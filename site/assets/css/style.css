@@ -622,3 +622,11 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .rev-dots i{width:7px;height:7px;border-radius:999px;background:var(--line);transition:width .3s var(--ease),background-color .3s}
   .rev-dots i.on{width:22px;background:var(--coral)}
 }
+
+/* Kontakt na telefonie: koralowe tło na całą szerokość, bez zaokrągleń, szeroki formularz */
+@media (max-width:640px){
+  .contact > .wrap{width:100%}
+  .cbox{border-radius:0;padding:48px 16px;gap:32px}
+  .cbox::before{left:-160px;bottom:-220px}
+  .form{padding:24px 20px}
+}
