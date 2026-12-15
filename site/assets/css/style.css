@@ -500,7 +500,10 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   /* hero */
   .hero{padding:24px 0 64px;text-align:left}
   .hero .wrap{gap:0;align-items:flex-start}
-  .rating{margin-bottom:24px;font-size:13px;white-space:nowrap;padding-right:14px}
+  .rating{margin-bottom:24px;font-size:13px;line-height:18px;padding-right:16px;max-width:100%}
+  .hide-sm{display:none}
+  .header__in{gap:8px}
+  .call-sm{margin-left:auto}
   .rating img{width:28px;height:28px}
   .stars{font-size:13px;letter-spacing:1px}
   .hero h1{font-size:40px;line-height:42px;letter-spacing:normal;margin-bottom:16px}
