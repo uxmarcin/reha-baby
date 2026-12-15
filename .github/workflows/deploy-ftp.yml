@@ -1,49 +1,73 @@
 name: Wdrożenie na FTP
 
-# Testówka: automatycznie po każdym pushu na main (zmiany w site/).
-#   Folder na serwerze: sekret FTP_DIR_TEST, np. /public_html/nowa/
-# Produkcja: tylko ręcznie (Actions → Wdrożenie na FTP → Run workflow → cel: produkcja).
-#   Folder na serwerze: sekret FTP_DIR
+# main      → testówka (folder z sekretu FTP_DIR_TEST; bez niego krok jest pomijany)
+# produkcja → domena główna (folder z sekretu FTP_DIR): najpierw kopia starych plików na serwerze, potem wgranie site/
+# analiza   → tylko odczyt: lista plików, stary formularz (adresy e-mail, sposób wysyłki), .htaccess – bez wgrywania
 on:
   push:
-    branches: [main]
-    paths: ["site/**", ".github/workflows/deploy-ftp.yml"]
+    branches: [main, produkcja, analiza]
   workflow_dispatch:
-    inputs:
-      cel:
-        description: "Dokąd wgrać"
-        type: choice
-        options: [testowka, produkcja]
-        default: testowka
 
 concurrency:
-  group: ftp-deploy
+  group: ftp-${{ github.ref_name }}
   cancel-in-progress: false
 
+env:
+  FTP_HOST: ${{ secrets.FTP_HOST }}
+  FTP_USER: ${{ secrets.FTP_USER }}
+  FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+
 jobs:
-  deploy:
+  analiza:
+    if: github.ref_name == 'analiza' || github.ref_name == 'produkcja'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Analiza obecnej strony na serwerze (tylko odczyt)
+        env:
+          DIR: ${{ secrets.FTP_DIR }}
+        run: |
+          set -u
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$DIR" ]; then echo "::error::Brak sekretów FTP_HOST / FTP_USER / FTP_DIR"; exit 1; fi
+          case "$DIR" in */) ;; *) DIR="$DIR/";; esac
+          F="ftp://$FTP_HOST$DIR"
+          C="curl -s --ftp-pasv --ssl --user $FTP_USER:$FTP_PASSWORD"
+          echo "::notice title=Pliki w folderze strony::$($C --list-only "$F" | sort | tr '\n' ' ')"
+          echo "::notice title=Pliki w mail/php::$($C --list-only "${F}mail/php/" | tr '\n' ' ')"
+          if $C -o form.php "${F}mail/php/form-process.php"; then
+            ADRESY=$(grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' form.php | sort -u | tr '\n' ' ')
+            SPOSOB=$(grep -oiE 'PHPMailer|smtp|mail\(|wp_mail|sendmail|isSMTP' form.php | sort -u | tr '\n' ' ')
+            echo "::notice title=Stary formularz – adresy e-mail::${ADRESY:-brak adresów w pliku}"
+            echo "::notice title=Stary formularz – sposób wysyłki::${SPOSOB:-nie rozpoznano}"
+            echo "::notice title=Stary formularz – pola::$(grep -oE "\\\$_POST\[[^]]+\]" form.php | sort -u | tr '\n' ' ')"
+            echo "::notice title=Stary formularz – odpowiedź::$(grep -oE "echo[^;]{0,60}" form.php | head -5 | tr '\n' ' ')"
+          else
+            echo "::warning title=Stary formularz::Nie znaleziono mail/php/form-process.php"
+          fi
+          if $C -o htaccess "${F}.htaccess"; then
+            echo "::notice title=.htaccess (przekierowania)::$(grep -iE 'Rewrite|Redirect|DirectoryIndex|ErrorDocument|Header' htaccess | head -25 | tr '\n' '|')"
+          else
+            echo "::notice title=.htaccess::brak pliku"
+          fi
+          echo "::notice title=Serwer HTTP::$(curl -sI https://reha-baby.com.pl/ | grep -iE '^(server|x-powered-by):' | tr '\r\n' '  ')"
+
+  testowka:
+    if: github.ref_name == 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Wybierz folder docelowy
+      - name: Folder testówki
         id: cel
         env:
-          CEL: ${{ github.event.inputs.cel || 'testowka' }}
-          DIR_TEST: ${{ secrets.FTP_DIR_TEST }}
-          DIR_PROD: ${{ secrets.FTP_DIR }}
+          DIR: ${{ secrets.FTP_DIR_TEST }}
         run: |
-          if [ "$CEL" = "produkcja" ]; then DIR="$DIR_PROD"; else DIR="$DIR_TEST"; fi
-          # Bez ustawionego folderu nic nie wgrywamy (pusta ścieżka = katalog główny FTP, czyli ryzyko nadpisania strony).
           if [ -z "$DIR" ] || [ "$DIR" = "/" ] || [ "$DIR" = "./" ]; then
-            echo "::error::Brak folderu docelowego dla '$CEL'. Ustaw sekret FTP_DIR_TEST (testówka) lub FTP_DIR (produkcja), np. /public_html/nowa/"
-            exit 1
+            echo "::notice::Brak sekretu FTP_DIR_TEST – pomijam testówkę."
+            echo "dir=" >> "$GITHUB_OUTPUT"; exit 0
           fi
           case "$DIR" in */) ;; *) DIR="$DIR/";; esac
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
-          echo "Wgrywam do: $DIR ($CEL)"
-
-      - name: Wgraj folder site/ na FTP
+      - name: Wgraj site/ na testówkę
+        if: steps.cel.outputs.dir != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
@@ -51,5 +75,53 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ steps.cel.outputs.dir }}
           local-dir: ./site/
-          # Wgrywa tylko zmienione pliki i nie kasuje plików, których nie wgrał sam.
+          dangerous-clean-slate: false
+
+  produkcja:
+    if: github.ref_name == 'produkcja'
+    needs: analiza
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Folder strony
+        id: cel
+        env:
+          DIR: ${{ secrets.FTP_DIR }}
+        run: |
+          if [ -z "$DIR" ] || [ "$DIR" = "./" ]; then echo "::error::Brak sekretu FTP_DIR (folder strony, np. /public_html/)"; exit 1; fi
+          case "$DIR" in */) ;; *) DIR="$DIR/";; esac
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+      - name: Kopia zapasowa starych plików (na serwerze i w artefakcie)
+        env:
+          DIR: ${{ steps.cel.outputs.dir }}
+        run: |
+          set -u
+          F="ftp://$FTP_HOST$DIR"
+          C="curl -s --ftp-pasv --ssl --user $FTP_USER:$FTP_PASSWORD"
+          STAMP=$(date -u +%Y%m%d-%H%M)
+          mkdir -p kopia
+          for f in index.html about-us.html contact-us.html .htaccess; do
+            $C -o "kopia/$f" "$F$f" && echo "pobrano $f" || rm -f "kopia/$f"
+          done
+          test -s kopia/index.html || { echo "::error::Nie udało się pobrać obecnego index.html – przerywam, żeby nie stracić strony."; exit 1; }
+          for f in kopia/* kopia/.htaccess; do
+            [ -f "$f" ] || continue
+            $C --ftp-create-dirs -T "$f" "${F}_kopia-$STAMP/$(basename "$f")"
+          done
+          echo "::notice title=Kopia zapasowa::Stare pliki zapisane na serwerze w ${DIR}_kopia-$STAMP/ (przywrócenie: skopiuj je z powrotem do ${DIR})"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kopia-starej-strony
+          path: kopia/
+          include-hidden-files: true
+          retention-days: 90
+      - name: Wgraj site/ na domenę główną
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ steps.cel.outputs.dir }}
+          local-dir: ./site/
+          # nie kasuje starych plików (img/, js/, mail/ zostają – korzystają z nich zdjęcia i awaryjny formularz)
           dangerous-clean-slate: false

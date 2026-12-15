@@ -279,10 +279,9 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
 .footer nav a{font-weight:500;color:var(--ink);font-size:15px}
 .footer nav a:hover{color:var(--coral)}
 .fchips{display:flex;flex-wrap:wrap;gap:12px;margin:36px 0}
-.fchips a,.fchips span{display:inline-flex;align-items:center;gap:10px;padding:6px 18px 6px 6px;border-radius:999px;background:var(--cream);font-size:14px;font-weight:500;color:var(--ink);transition:background-color .2s}
+.fchips a,.fchips span{display:inline-flex;align-items:center;gap:10px;padding:12px 18px 12px 16px;border-radius:999px;background:var(--cream);font-size:14px;font-weight:500;color:var(--ink);transition:background-color .2s}
 .fchips a:hover{background:var(--coral-soft)}
-.fchips .ico{width:36px;height:36px;border-radius:50%}
-.fchips .ico svg{width:18px;height:18px}
+
 .footer__bot{border-top:1px solid var(--line);padding-top:24px;font-size:13px;color:var(--muted)}
 
 /* ---------- Animacje wejścia (jak na zadbajokredyt.pl) ---------- */
@@ -374,4 +373,90 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .acc .ans p{padding:0 20px 18px;font-size:15px}
   .footer__top{flex-direction:column;align-items:flex-start}
   .footer nav{gap:16px 24px}
+}
+
+/* ---------- O mnie – lista schorzeń ---------- */
+.conds{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.conds li{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:var(--cream);font:500 15px/1.35 var(--f-body);color:var(--ink);transition:transform .3s var(--ease),background-color .3s}
+.conds li:hover{transform:translateX(4px);background:var(--coral-soft)}
+.conds li:last-child{grid-column:1/3}
+.conds small{color:var(--muted);font-size:13px;font-weight:400}
+/* ikony w pigułkach – bez kafelków, same wypełnione ikony (jak w stopce) */
+.fi{width:20px;height:20px;flex:none;color:var(--coral)}
+.fi--pink{color:#EB8C8C}.fi--blue{color:var(--blue-dark)}.fi--yellow{color:#F2B33D}
+.about__edu{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:16px}
+.about__edu b{color:var(--ink);font-weight:600}
+@media (max-width:640px){.conds{grid-template-columns:1fr}.conds li:last-child{grid-column:auto}}
+
+/* ---------- Formularz – potwierdzenie (#msgSubmit = wyzwalacz konwersji w GTM) ---------- */
+.form__ok{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px 18px;border-radius:18px;background:#EAF5EF;color:#2F6B4F}
+.form__ok[hidden]{display:none}
+.form__ok b{display:block;font:600 16px/1.3 var(--f-head);color:#24563F}
+.form__ok span{font-size:14px}
+.form__ok .ico{--c:#2F8A5B;--g:rgba(47,138,91,.35)}
+.form__msg:empty{display:none}
+.footer__bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer__bot a:hover{color:var(--coral)}
+
+/* =========================================================
+   Baner cookies – Cookiebot (ładowany przez GTM) w stylu strony
+   Cookiebot zostaje: rejestr zgód + Google Consent Mode v2.
+   ========================================================= */
+#CybotCookiebotDialog#CybotCookiebotDialog{
+  font-family:var(--f-body)!important;color:var(--body)!important;letter-spacing:0!important;
+  left:24px!important;right:auto!important;top:auto!important;bottom:24px!important;transform:none!important;
+  width:min(460px,calc(100vw - 32px))!important;max-width:none!important;max-height:calc(100vh - 48px)!important;
+  border-radius:28px!important;border:1px solid var(--line)!important;background:#fff!important;
+  box-shadow:0 2px 6px rgba(61,33,33,.06),0 30px 70px -20px rgba(77,31,31,.35)!important;
+  padding:0!important;overflow:hidden!important;animation:cb-in .6s var(--ease) both;
+}
+@keyframes cb-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#CybotCookiebotDialog .CybotCookiebotDialogContentWrapper{flex-direction:column!important;max-width:none!important}
+/* nagłówek: zamiast dużego logo Cookiebota – ciastko i podpis */
+#CybotCookiebotDialog #CybotCookiebotDialogHeader{border:0!important;padding:22px 24px 0!important;justify-content:flex-start!important;min-height:0!important}
+#CybotCookiebotDialog #CybotCookiebotDialogHeader::before{content:"🍪";display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--yellow-soft);font-size:24px;box-shadow:0 10px 22px -8px rgba(242,179,61,.45)}
+#CybotCookiebotDialog #CybotCookiebotDialogHeaderLogosWrapper{margin-left:auto!important;opacity:.45;transform:scale(.8);transform-origin:right center}
+/* zakładki jako przełącznik w pigułce */
+#CybotCookiebotDialog #CybotCookiebotDialogNav{border:0!important;padding:16px 24px 0!important}
+#CybotCookiebotDialog #CybotCookiebotDialogNav .CybotCookiebotDialogNavItems{background:var(--cream)!important;border-radius:999px!important;padding:4px!important;gap:2px}
+#CybotCookiebotDialog #CybotCookiebotDialogNav .CybotCookiebotDialogNavItemLink{border:0!important;border-radius:999px!important;padding:9px 12px!important;font:500 13px/1.2 var(--f-body)!important;color:var(--body)!important;transition:background-color .2s,color .2s}
+#CybotCookiebotDialog #CybotCookiebotDialogNav .CybotCookiebotDialogNavItemLink:hover{color:var(--coral)!important}
+#CybotCookiebotDialog #CybotCookiebotDialogNav .CybotCookiebotDialogNavItemLink.CybotCookiebotDialogActive{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 8px rgba(61,33,33,.08)!important}
+#CybotCookiebotDialog .CybotCookiebotFader{display:none!important}
+/* treść */
+#CybotCookiebotDialog #CybotCookiebotDialogTabContent{margin:0!important}
+#CybotCookiebotDialog .CybotCookiebotScrollContainer{border:0!important;padding:0 24px!important;min-height:0!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyContent{padding:16px 0 4px!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyContentTitle{font:700 22px/1.2 var(--f-head)!important;color:var(--ink)!important;letter-spacing:-.02em!important;margin-bottom:8px!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyContentText,#CybotCookiebotDialog .CybotCookiebotDialogDetailBodyContentCookieTypeIntro,#CybotCookiebotDialog #CybotCookiebotDialogDetailBodyContentTextAbout{font:400 14px/1.6 var(--f-body)!important;color:var(--body)!important}
+#CybotCookiebotDialog a{color:var(--coral)!important}
+/* kategorie i przełączniki */
+#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelButtonsSelectPane{border:0!important;padding:8px 0 0!important;gap:8px;display:grid!important;grid-template-columns:1fr 1fr}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonWrapper{border:0!important;background:var(--cream)!important;border-radius:16px!important;padding:10px 12px!important;margin:0!important;justify-content:space-between!important;flex-direction:row!important}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonDescription{font:500 13px var(--f-body)!important;color:var(--ink)!important}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonSlider{background-color:#D9D2CD!important}
+#CybotCookiebotDialog input:checked+.CybotCookiebotDialogBodyLevelButtonSlider{background-color:var(--coral)!important}
+#CybotCookiebotDialog input:disabled+.CybotCookiebotDialogBodyLevelButtonSlider{background-color:#F6B3B3!important}
+#CybotCookiebotDialog .CybotCookiebotDialogDetailBulkConsentCount,#CybotCookiebotDialog .CybotCookiebotDialogDetailBodyContentCookieContainerButton{color:var(--ink)!important}
+#CybotCookiebotDialog .CybotCookiebotDialogDetailBodyContentCookieContainerTypes,#CybotCookiebotDialog .CybotCookiebotDialogDetailBodyContentCookieProvider{border-color:var(--line)!important}
+/* przyciski: odrzuć / wybór – obrys, zgoda na wszystkie – koral */
+#CybotCookiebotDialog #CybotCookiebotDialogFooter{padding:16px 24px 22px!important;border:0!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyButtonsWrapper{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;flex-direction:row!important}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyButton{margin:0!important;width:100%!important;border-radius:999px!important;padding:14px 16px!important;font:600 15px/1 var(--f-head)!important;border:1px solid var(--line)!important;background:#fff!important;color:var(--ink)!important;transition:transform .25s var(--ease),box-shadow .25s,background-color .25s!important}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyButton:hover{transform:translateY(-1px);box-shadow:var(--shadow)!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll{grid-column:1/3;order:-1;background:var(--coral)!important;border-color:var(--coral)!important;color:#fff!important;box-shadow:var(--shadow-coral)!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll:hover{background:var(--coral-dark)!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyEdgeMoreDetails{margin:8px 0 0!important;justify-content:flex-start!important}
+/* ikona ponownego otwarcia ustawień (widżet) */
+#CookiebotWidget#CookiebotWidget{left:20px!important;bottom:20px!important}
+#CookiebotWidget .CookiebotWidget-logo{background:#fff!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
+#CookiebotWidget .CookiebotWidget-logo svg circle{fill:var(--coral)!important}
+#CookiebotWidget .CookiebotWidget-main-logo{display:none!important}
+#CookiebotWidget{font-family:var(--f-body)!important;border-radius:24px!important}
+#CookiebotWidget .CookiebotWidget-consent-details button,#CookiebotWidget #CookiebotWidget-buttons #CookiebotWidget-btn-change{border-radius:999px!important;background:var(--coral)!important;border-color:var(--coral)!important;color:#fff!important}
+#CookiebotWidget #CookiebotWidget-buttons #CookiebotWidget-btn-withdraw{border-radius:999px!important;border-color:var(--line)!important;color:var(--ink)!important}
+@media (max-width:640px){
+  #CybotCookiebotDialog#CybotCookiebotDialog{left:12px!important;right:12px!important;bottom:12px!important;width:auto!important;border-radius:24px!important}
+  #CybotCookiebotDialog #CybotCookiebotDialogNav{display:none!important}
+  #CybotCookiebotDialog #CybotCookiebotDialogBodyContentText{max-height:30vh;overflow:auto}
 }

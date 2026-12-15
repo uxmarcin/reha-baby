@@ -94,6 +94,26 @@
     setTimeout(function () { if (!d.classList.contains("is-open")) d.open = false; }, reduce ? 0 : 400);
   }
 
+  // Zdarzenia dla analityki (dataLayer – GTM). Nie zmieniają istniejących tagów,
+  // dają gotowe punkty zaczepienia: telefon, e-mail, przyciski „Umów wizytę”.
+  function track(event, params) {
+    window.dataLayer = window.dataLayer || [];
+    var o = { event: event }; for (var k in params) o[k] = params[k];
+    window.dataLayer.push(o);
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a"); if (!a) return;
+    var href = a.getAttribute("href") || "";
+    var where = a.closest("header") ? "naglowek" : a.closest("footer") ? "stopka" : (a.closest("section") || {}).id || "strona";
+    if (href.indexOf("tel:") === 0) track("klik_telefon", { link_location: where });
+    else if (href.indexOf("mailto:") === 0) track("klik_email", { link_location: where });
+    else if (href === "#kontakt") track("klik_umow_wizyte", { link_location: where });
+    if (a.classList.contains("js-cookies")) {
+      e.preventDefault();
+      if (window.Cookiebot && typeof window.Cookiebot.renew === "function") window.Cookiebot.renew();
+    }
+  });
+
   // Formularz kontaktowy
   var form = document.querySelector(".form");
   if (form && window.fetch && window.FormData) {
@@ -102,6 +122,7 @@
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       msg.className = "form__msg";
+      var okBox = document.getElementById("msgSubmit"); if (okBox) okBox.hidden = true;
       var data = new FormData(form);
       var email = String(data.get("email") || "").trim();
       if (!String(data.get("imie") || "").trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !String(data.get("wiadomosc") || "").trim()) {
@@ -112,7 +133,14 @@
       fetch(form.action, { method: "POST", body: data, headers: { "Accept": "application/json" } })
         .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
         .then(function (res) {
-          if (res && res.ok) { form.reset(); msg.textContent = "Dziękuję! Wiadomość została wysłana, odezwę się wkrótce."; msg.classList.add("ok"); }
+          if (res && res.ok) {
+            form.reset(); msg.textContent = "";
+            // #msgSubmit pokazuje się TYLKO po udanym wysłaniu – na tym elemencie wisi
+            // konwersja Google Ads i zdarzenie GA4 „formularz” w GTM (widoczność elementu).
+            var ok = document.getElementById("msgSubmit");
+            if (ok) { ok.hidden = false; ok.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }
+            track("formularz_wyslany", { form_id: "kontakt" });
+          }
           else { msg.textContent = (res && res.error) || "Nie udało się wysłać. Zadzwoń: +48 512 021 327."; msg.classList.add("err"); }
         })
         .catch(function () { msg.textContent = "Nie udało się wysłać. Zadzwoń: +48 512 021 327."; msg.classList.add("err"); })
