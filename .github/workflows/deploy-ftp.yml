@@ -1,0 +1,30 @@
+name: Wdrożenie na FTP
+
+# Na razie tylko ręcznie (Actions → Run workflow).
+# Gdy nowa strona będzie gotowa, można dodać:
+#   push:
+#     branches: [main]
+#     paths: ["site/**"]
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ftp-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wgraj folder site/ na FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_DIR }}
+          local-dir: ./site/
+          # Wgrywa tylko zmienione pliki i nie kasuje plików, których nie wgrał sam.
+          dangerous-clean-slate: false
