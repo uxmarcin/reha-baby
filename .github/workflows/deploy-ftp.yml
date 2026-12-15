@@ -31,7 +31,14 @@ jobs:
           case "$DIR" in */) ;; *) DIR="$DIR/";; esac
           F="ftp://$FTP_HOST$DIR"
           C="curl -s --ftp-pasv --ssl --user $FTP_USER:$FTP_PASSWORD"
-          echo "::notice title=Pliki w folderze strony::$($C --list-only "$F" | sort | tr '\n' ' ')"
+          dbg() { out=$($C -v --list-only "$1" 2>&1); code=$?; echo "kod=$code"; echo "$out" | grep -E '^(< [0-9]{3}|\* (Connected|SSL|Trying|Failed|Couldn))' | head -12 | tr '\n' '|'; }
+          echo "::notice title=Połączenie z katalogiem głównym FTP::$(dbg "ftp://$FTP_HOST/")"
+          echo "::notice title=Katalog główny FTP – zawartość::$($C --list-only "ftp://$FTP_HOST/" | sort | tr '\n' ' ') ."
+          for sub in public_html www htdocs domains "domains/reha-baby.com.pl" "domains/reha-baby.com.pl/public_html" "reha-baby.com.pl"; do
+            L=$($C --list-only "ftp://$FTP_HOST/$sub/" 2>/dev/null | sort | tr '\n' ' ')
+            [ -n "$L" ] && echo "::notice title=Folder /$sub/::$L"
+          done
+          echo "::notice title=Folder z FTP_DIR (długość ścieżki: ${#DIR}, zaczyna się od /: $([ "${DIR#/}" != "$DIR" ] && echo tak || echo nie))::$($C --list-only "$F" | sort | tr '\n' ' ') ."
           echo "::notice title=Pliki w mail/php::$($C --list-only "${F}mail/php/" | tr '\n' ' ')"
           if $C -o form.php "${F}mail/php/form-process.php"; then
             ADRESY=$(grep -oiE '[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}' form.php | sort -u | tr '\n' ' ')
