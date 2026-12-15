@@ -462,3 +462,6 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   #CybotCookiebotDialog #CybotCookiebotDialogNav{display:none!important}
   #CybotCookiebotDialog #CybotCookiebotDialogBodyContentText{max-height:30vh;overflow:auto}
 }
+#CybotCookiebotDialog .CybotCookiebotDialogHide{display:none!important}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyBottomWrapper{padding:4px 24px 0!important;margin:0!important;width:auto!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelWrapper{width:100%!important}
