@@ -1,12 +1,20 @@
 name: Wdrożenie na FTP
 
-# Na razie tylko ręcznie (Actions → Run workflow).
-# Gdy nowa strona będzie gotowa, można dodać:
-#   push:
-#     branches: [main]
-#     paths: ["site/**"]
+# Testówka: automatycznie po każdym pushu na main (zmiany w site/).
+#   Folder na serwerze: sekret FTP_DIR_TEST, np. /public_html/nowa/
+# Produkcja: tylko ręcznie (Actions → Wdrożenie na FTP → Run workflow → cel: produkcja).
+#   Folder na serwerze: sekret FTP_DIR
 on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/deploy-ftp.yml"]
   workflow_dispatch:
+    inputs:
+      cel:
+        description: "Dokąd wgrać"
+        type: choice
+        options: [testowka, produkcja]
+        default: testowka
 
 concurrency:
   group: ftp-deploy
@@ -18,13 +26,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Wybierz folder docelowy
+        id: cel
+        env:
+          CEL: ${{ github.event.inputs.cel || 'testowka' }}
+          DIR_TEST: ${{ secrets.FTP_DIR_TEST }}
+          DIR_PROD: ${{ secrets.FTP_DIR }}
+        run: |
+          if [ "$CEL" = "produkcja" ]; then DIR="$DIR_PROD"; else DIR="$DIR_TEST"; fi
+          # Bez ustawionego folderu nic nie wgrywamy (pusta ścieżka = katalog główny FTP, czyli ryzyko nadpisania strony).
+          if [ -z "$DIR" ] || [ "$DIR" = "/" ] || [ "$DIR" = "./" ]; then
+            echo "::error::Brak folderu docelowego dla '$CEL'. Ustaw sekret FTP_DIR_TEST (testówka) lub FTP_DIR (produkcja), np. /public_html/nowa/"
+            exit 1
+          fi
+          case "$DIR" in */) ;; *) DIR="$DIR/";; esac
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "Wgrywam do: $DIR ($CEL)"
+
       - name: Wgraj folder site/ na FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_DIR }}
+          server-dir: ${{ steps.cel.outputs.dir }}
           local-dir: ./site/
           # Wgrywa tylko zmienione pliki i nie kasuje plików, których nie wgrał sam.
           dangerous-clean-slate: false
