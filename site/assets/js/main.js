@@ -9,7 +9,17 @@
 
   // Nagłówek: tło po przewinięciu
   var header = document.querySelector(".header");
-  var onScroll = function () { header.classList.toggle("is-scrolled", window.scrollY > 12); };
+  var lastY = window.scrollY;
+  // Nagłówek: chowa się przy przewijaniu w dół, wraca przy przewijaniu w górę
+  var onScroll = function () {
+    var y = window.scrollY;
+    header.classList.toggle("is-scrolled", y > 12);
+    var menuOpen = document.getElementById("mnav") && document.getElementById("mnav").classList.contains("is-open");
+    if (Math.abs(y - lastY) > 6) {
+      header.classList.toggle("is-hidden", y > lastY && y > 120 && !menuOpen);
+      lastY = y;
+    }
+  };
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -131,6 +141,31 @@
   }
   var logoImg = document.querySelector(".logo img");
   if (logoImg) logoBezTla(logoImg);
+
+  // Kursy i konferencje – zwijane na telefonie
+  var tlBtn = document.querySelector(".tl-toggle"), tlMore = document.getElementById("tl-more");
+  if (tlBtn && tlMore) {
+    tlBtn.addEventListener("click", function () {
+      var open = !tlMore.classList.contains("is-open");
+      tlMore.classList.toggle("is-open", open);
+      tlBtn.setAttribute("aria-expanded", String(open));
+      tlBtn.firstChild.textContent = open ? "Zwiń kursy i konferencje " : "Pokaż kursy i konferencje ";
+    });
+  }
+
+  // Opinie – kropki karuzeli na telefonie
+  var track = document.getElementById("rev-track"), dotsBox = document.querySelector(".rev-dots");
+  if (track && dotsBox) {
+    var cards = track.children;
+    for (var di = 0; di < cards.length; di++) dotsBox.appendChild(document.createElement("i"));
+    var dots = dotsBox.children;
+    var mark = function () {
+      var idx = Math.round(track.scrollLeft / (cards[0].offsetWidth + 12));
+      for (var k = 0; k < dots.length; k++) dots[k].classList.toggle("on", k === Math.min(idx, dots.length - 1));
+    };
+    track.addEventListener("scroll", function () { requestAnimationFrame(mark); }, { passive: true });
+    mark();
+  }
 
   // Zdarzenia dla analityki (dataLayer – GTM). Nie zmieniają istniejących tagów,
   // dają gotowe punkty zaczepienia: telefon, e-mail, przyciski „Umów wizytę”.

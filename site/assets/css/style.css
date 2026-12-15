@@ -89,7 +89,8 @@ section{position:relative}
 .is-in .ico,.ico.pulse{animation:icon-pulse 4s ease-in-out infinite}
 
 /* ---------- Nagłówek ---------- */
-.header{position:sticky;top:0;z-index:50;transition:background-color .3s,box-shadow .3s,backdrop-filter .3s}
+.header{position:sticky;top:0;z-index:50;transition:background-color .3s,box-shadow .3s,backdrop-filter .3s,transform .4s var(--ease)}
+.header.is-hidden{transform:translateY(-100%);box-shadow:none}
 .header.is-scrolled{background:rgba(255,255,255,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--line)}
 .header__in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:88px}
 .logo img{width:184px;height:auto;mix-blend-mode:multiply}
@@ -493,7 +494,7 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   :root{--gutter:16px}
   body{font-size:16px;line-height:26px}
   .header__in{height:72px}
-  .logo img{width:184px;height:48px;object-fit:contain;object-position:left center}
+  .logo img{width:154px;height:40px;object-fit:contain;object-position:left center}
   .section{padding:80px 0}
   .contact{padding:0 0 80px}
   /* hero */
@@ -575,4 +576,46 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   /* stopka */
   .footer{padding:48px 0 24px}
   .footer nav a,.fchips a,.fchips span,.footer__bot{font-size:13px;line-height:21.125px}
+}
+
+/* ---------- Skrócenie strony na telefonie ---------- */
+.tl-toggle{display:none}
+.rev-dots{display:none}
+@media (max-width:640px){
+  /* pasek metod – na telefonie ukryty (metody są na osi czasu w „O mnie”) */
+  .marquee{display:none}
+
+  /* usługi: 2 kolumny */
+  .bento{grid-template-columns:1fr 1fr;gap:12px}
+  .tile--big{grid-column:1/3;min-height:240px}
+  .tile--big h3{font-size:24px;line-height:32px;padding:24px}
+  .tile:not(.tile--big){padding:6px 6px 20px;border-radius:20px}
+  .tile__img{height:112px;border-radius:15px}
+  .tile:not(.tile--big) .ico{width:40px;height:40px;border-radius:13px;margin:-20px 0 0 12px}
+  .tile:not(.tile--big) .ico svg{width:20px;height:20px}
+  .tile:not(.tile--big) h3,.tile:not(.tile--big) > div{padding:0 12px}
+  .tile:not(.tile--big) > div h3{padding:0}
+  .tile:not(.tile--big) h3{font-size:16px;line-height:21px;margin-top:10px}
+  .tile p{font-size:12px;line-height:18px;margin-top:4px}
+
+  /* kursy i konferencje – zwinięte pod przyciskiem */
+  .tl-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:20px;padding:16px 20px;border-radius:16px;border:1px solid var(--line);background:#fff;font:600 16px/1.3 var(--f-head);color:var(--ink);cursor:pointer}
+  .tl-toggle svg{width:18px;height:18px;color:var(--coral);transition:transform .4s var(--ease)}
+  .tl-toggle[aria-expanded="true"] svg{transform:rotate(45deg)}
+  .tl-more{max-height:0;overflow:hidden;transition:max-height .6s var(--ease)}
+  .tl-more.is-open{max-height:3000px}
+  .tl-more .tl{margin-top:24px}
+
+  /* opinie – karuzela przewijana palcem */
+  .rev{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:4px 16px 24px;scroll-padding:0 16px}
+  .rev::-webkit-scrollbar{display:none}
+  .rev > figure{flex:0 0 86%;scroll-snap-align:start}
+  .feat{grid-row:auto}
+  .feat blockquote{font-size:15px;line-height:24px}
+  .stats{display:grid;grid-template-columns:repeat(3,auto);gap:16px;justify-content:start}
+  .stats b{font-size:24px}
+  .stats > div > span{font-size:12px}
+  .rev-dots{display:flex;justify-content:center;gap:6px;margin-top:4px}
+  .rev-dots i{width:7px;height:7px;border-radius:999px;background:var(--line);transition:width .3s var(--ease),background-color .3s}
+  .rev-dots i.on{width:22px;background:var(--coral)}
 }
