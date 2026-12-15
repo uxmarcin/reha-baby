@@ -94,6 +94,44 @@
     setTimeout(function () { if (!d.classList.contains("is-open")) d.open = false; }, reduce ? 0 : 400);
   }
 
+  // Logo bez tła: plik logo.png ma białe tło – wycinamy je w przeglądarce
+  // (białe obszary połączone z krawędzią + środki liter), z wygładzeniem krawędzi.
+  function logoBezTla(img) {
+    var run = function () {
+      try {
+        var W = img.naturalWidth, H = img.naturalHeight; if (!W || !H) return;
+        var c = document.createElement("canvas"); c.width = W; c.height = H;
+        var x = c.getContext("2d"); x.drawImage(img, 0, 0);
+        var id = x.getImageData(0, 0, W, H), d = id.data, n = W * H, bg = new Uint8Array(n), q = [], p, i;
+        var white = function (k) { return d[k] > 232 && d[k + 1] > 232 && d[k + 2] > 232; };
+        for (i = 0; i < W; i++) { q.push(i, i + (H - 1) * W); } for (i = 0; i < H; i++) { q.push(i * W, i * W + W - 1); }
+        while (q.length) { p = q.pop(); if (bg[p] || !white(p * 4)) continue; bg[p] = 1; var X = p % W, Y = (p / W) | 0;
+          if (X > 0) q.push(p - 1); if (X < W - 1) q.push(p + 1); if (Y > 0) q.push(p - W); if (Y < H - 1) q.push(p + W); }
+        // środki liter (zamknięte białe pola na prawo od ikony dziecka)
+        var seen = new Uint8Array(n);
+        for (p = 0; p < n; p++) { if (bg[p] || seen[p] || !white(p * 4)) continue; var comp = [], st = [p], minx = W; seen[p] = 1;
+          while (st.length) { var a = st.pop(); comp.push(a); var ax = a % W; if (ax < minx) minx = ax;
+            [a - 1, a + 1, a - W, a + W].forEach(function (b) { if (b < 0 || b >= n || Math.abs((b % W) - ax) > 1) return; if (!seen[b] && !bg[b] && white(b * 4)) { seen[b] = 1; st.push(b); } }); }
+          if (minx > W * 0.26) comp.forEach(function (a) { bg[a] = 1; }); }
+        var o = new Uint8ClampedArray(d);
+        for (p = 0; p < n; p++) { i = p * 4; if (bg[p]) { o[i + 3] = 0; continue; }
+          var X2 = p % W, Y2 = (p / W) | 0, near = false, ref = 255;
+          for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var xx = X2 + dx, yy = Y2 + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; var q2 = yy * W + xx;
+            if (bg[q2]) near = true; else { var j2 = q2 * 4; ref = Math.min(ref, d[j2], d[j2 + 1], d[j2 + 2]); } }
+          if (!near) continue; var m = Math.min(d[i], d[i + 1], d[i + 2]);
+          if (ref >= 250) { o[i + 3] = 0; continue; }
+          var al = Math.max(0, Math.min(1, (255 - m) / (255 - ref)));
+          if (al < 1) { for (var k = 0; k < 3; k++) o[i + k] = al > 0.02 ? Math.max(0, Math.min(255, (d[i + k] - (1 - al) * 255) / al)) : 0; o[i + 3] = Math.round(al * 255); } }
+        x.putImageData(new ImageData(o, W, H), 0, 0);
+        var url = c.toDataURL("image/png");
+        document.querySelectorAll(".logo img").forEach(function (el) { el.src = url; el.style.mixBlendMode = "normal"; });
+      } catch (e) { /* zostaje wersja z mix-blend-mode */ }
+    };
+    if (img.complete) run(); else img.addEventListener("load", run, { once: true });
+  }
+  var logoImg = document.querySelector(".logo img");
+  if (logoImg) logoBezTla(logoImg);
+
   // Zdarzenia dla analityki (dataLayer – GTM). Nie zmieniają istniejących tagów,
   // dają gotowe punkty zaczepienia: telefon, e-mail, przyciski „Umów wizytę”.
   function track(event, params) {

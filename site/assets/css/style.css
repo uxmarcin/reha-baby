@@ -431,8 +431,10 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
 #CybotCookiebotDialog #CybotCookiebotDialogBodyContentText,#CybotCookiebotDialog .CybotCookiebotDialogDetailBodyContentCookieTypeIntro,#CybotCookiebotDialog #CybotCookiebotDialogDetailBodyContentTextAbout{font:400 14px/1.6 var(--f-body)!important;color:var(--body)!important}
 #CybotCookiebotDialog a{color:var(--coral)!important}
 /* kategorie i przełączniki */
-#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelButtonsSelectPane{border:0!important;padding:8px 0 0!important;gap:8px;display:grid!important;grid-template-columns:1fr 1fr}
-#CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonWrapper{border:0!important;background:var(--cream)!important;border-radius:16px!important;padding:10px 12px!important;margin:0!important;justify-content:space-between!important;flex-direction:row!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyLevelButtonsSelectPane{border:0!important;padding:8px 0 0!important;display:block!important}
+#CybotCookiebotDialog #CybotCookiebotDialogBodyFieldsetInnerContainer{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonWrapper{width:auto!important;max-width:none!important;flex:none!important;border:0!important;background:var(--cream)!important;border-radius:16px!important;padding:10px 12px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-direction:row!important;gap:8px}
+#CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonLabel{margin:0!important}
 #CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonDescription{font:500 13px var(--f-body)!important;color:var(--ink)!important}
 #CybotCookiebotDialog .CybotCookiebotDialogBodyLevelButtonSlider{background-color:#D9D2CD!important}
 #CybotCookiebotDialog input:checked+.CybotCookiebotDialogBodyLevelButtonSlider{background-color:var(--coral)!important}
