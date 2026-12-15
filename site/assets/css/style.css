@@ -546,7 +546,11 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .stats b{font-size:28px}
   .timeline{padding:32px 20px;border-radius:24px;margin-top:48px}
   .timeline h3{font-size:20px;line-height:28px}
-  .chips span{font-size:13px}
+  .chips{flex-direction:column;gap:0}
+  .chips span{position:relative;padding:12px 0 12px 20px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font-size:14px;line-height:22.75px;font-weight:300;color:rgba(42,42,53,.85)}
+  .chips span:last-child{border-bottom:0}
+  .chips span::before{content:"";position:absolute;left:2px;top:21px;width:7px;height:7px;border-radius:50%;background:var(--coral)}
+  .conf h4{font-size:16px;line-height:24px}
   /* opinie */
   .rev{gap:16px}
   .feat{padding:32px;border-radius:24px}

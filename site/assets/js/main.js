@@ -146,6 +146,16 @@
     if (href.indexOf("tel:") === 0) track("klik_telefon", { link_location: where });
     else if (href.indexOf("mailto:") === 0) track("klik_email", { link_location: where });
     else if (href === "#kontakt") track("klik_umow_wizyte", { link_location: where });
+    if (a.classList.contains("js-home")) {
+      // Logo: na stronie głównej przewija na samą górę i czyści #kotwicę; na innych adresach otwiera stronę główną
+      var onHome = location.pathname === "/" || /\/index\.html$/.test(location.pathname);
+      if (onHome) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        var mn = document.getElementById("mnav"); if (mn) mn.classList.remove("is-open");
+      }
+    }
     if (a.classList.contains("js-cookies")) {
       e.preventDefault();
       if (window.Cookiebot && typeof window.Cookiebot.renew === "function") window.Cookiebot.renew();
