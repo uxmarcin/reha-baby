@@ -696,3 +696,9 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .tl span{position:relative;display:block;font-size:14px;line-height:21px;margin:0 0 4px;color:var(--ink);font-weight:400}
   .tl span + span{padding-top:4px;border-top:1px dashed var(--line)}
 }
+
+/* Stopka – realizacja Creative Vision */
+.footer__links{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.credit b{font-weight:600;color:var(--ink);transition:color .2s}
+.credit:hover b{color:var(--coral)}
+@media (max-width:640px){.footer__bot{flex-direction:column;gap:8px}.footer__links{gap:8px 16px}}
