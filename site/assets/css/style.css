@@ -683,3 +683,16 @@ html:not(.js) .acc details[open] .ans{grid-template-rows:1fr}
   .form .consent input:checked + .cbx svg{color:var(--coral)}
   .form .consent:hover .cbx{border-color:#fff}
 }
+
+/* Oś czasu na telefonie – pionowa: linia i kropki po lewej, rok + kursy po prawej */
+@media (max-width:640px){
+  .tl{display:block;margin-top:24px;padding:0}
+  .tl::before{display:block;left:10px;right:auto;top:12px;bottom:12px;width:3px;height:auto;background:linear-gradient(180deg,var(--coral),var(--yellow),var(--blue));transform-origin:top;transform:scaleY(0)}
+  .timeline.is-in .tl::before{transform:scaleY(1)}
+  .tl li{position:relative;padding:0 0 22px 40px}
+  .tl li:last-child{padding-bottom:0}
+  .tl i{position:absolute;left:0;top:1px;width:23px;height:23px;border-width:5px;box-shadow:0 0 0 4px var(--cream)}
+  .tl b{display:inline-block;margin:0 0 6px;font-size:18px;line-height:24px}
+  .tl span{position:relative;display:block;font-size:14px;line-height:21px;margin:0 0 4px;color:var(--ink);font-weight:400}
+  .tl span + span{padding-top:4px;border-top:1px dashed var(--line)}
+}
